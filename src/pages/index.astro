@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import DictionarySearch from '../components/DictionarySearch.astro';
+import { ENTRIES } from '../lib/dictionary.js';
+
+const wordCount = ENTRIES.length;
+---
+
+<Base title="Grimtian Lexicon — the language of Grimtian">
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Natively: grimt · /grɪmt/</p>
+      <h1>The Lexicon of <span class="accent">Grimtian</span></h1>
+      <p class="lede">
+        A reference for the Grimt tongue — every word, every rule, and a
+        translator to carry meaning across. {wordCount} entries, kept in one
+        place for the table.
+      </p>
+      <div class="hero-links">
+        <a class="btn-link" href="#lexicon">Search the lexicon</a>
+        <a class="btn-link ghost" href={`${import.meta.env.BASE_URL}grammar`}>Read the grammar</a>
+        <a class="btn-link ghost" href={`${import.meta.env.BASE_URL}translator`}>Open the translator</a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section id="lexicon" class="container">
+    <header class="section-head">
+      <p class="eyebrow">Grimtian ⇄ English</p>
+      <h2>The Lexicon</h2>
+      <p class="muted">
+        Type in either tongue. Each entry shows spelling, pronunciation,
+        part of speech, and meaning.
+      </p>
+    </header>
+    <DictionarySearch />
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding: clamp(2.5rem, 8vw, 3rem) 0 clamp(1.5rem, 5vw, 3rem);
+  }
+  .hero .accent { color: var(--title-soft); }
+  .lede {
+    max-width: 42rem;
+    font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+    color: var(--ink-dim);
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .btn-link {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--bg);
+    background: linear-gradient(180deg, var(--title-soft), var(--title));
+    border: 1px solid var(--rule-bright);
+    border-radius: var(--radius);
+    padding: 0.6rem 1.2rem;
+    letter-spacing: 0.02em;
+  }
+  .btn-link:hover { filter: brightness(1.08); text-decoration: none; }
+  .btn-link.ghost {
+    color: var(--title-soft);
+    background: transparent;
+  }
+  .btn-link.ghost:hover { background: var(--gold-glow); filter: none; }
+
+  .section-head { margin-bottom: 1.25rem; }
+  .section-head .muted { max-width: 40rem; }
+</style>

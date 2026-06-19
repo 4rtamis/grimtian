@@ -1,0 +1,325 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  SYNTAX, NOUN, VERB, PRONOUNS, POSSESSIVES, NUMERALS, DERIVATION,
+} from '../lib/grammar.js';
+
+// Build worked examples using the rule functions, so examples can never
+// drift away from the rules themselves.
+const nounStem = 'sjo';   // "dog"
+const verbStem = 'krir';  // "learn"
+
+const nounRows = Object.values(NOUN).map((r) => ({
+  label: r.label, gloss: r.gloss.replace('X', 'dog'),
+  example: r.build(nounStem),
+}));
+const verbRows = Object.values(VERB).map((r) => ({
+  label: r.label, gloss: r.gloss.replace('X', 'learn').replace('Xing', 'learning').replace('Xed', 'learned'),
+  example: r.build(verbStem),
+}));
+
+// derive the visible suffix by diffing the built form against its stem
+function suffixOf(built, stem) {
+  if (built === stem) return '';
+  if (built.startsWith(stem)) return '-' + built.slice(stem.length);
+  return '-' + built; // fallback (shouldn't happen with current rules)
+}
+
+const toc = [
+  ['syntax', 'Word order'],
+  ['nouns', 'Nouns & articles'],
+  ['pronouns', 'Pronouns'],
+  ['possession', 'Possession'],
+  ['verbs', 'Verbs'],
+  ['questions', 'Questions'],
+  ['numbers', 'Numbers'],
+  ['derivation', 'Word building'],
+  ['phonology', 'Sound & spelling'],
+];
+---
+
+<Base title="Grimtian Grammar">
+  <section class="container intro">
+    <p class="eyebrow">How the tongue is built</p>
+    <h1>Grammar</h1>
+    <p class="muted lede">
+      Grimtian marks meaning with suffixes on a bare stem. Learn the handful
+      of endings below and most of the language opens up.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- WORD ORDER -->
+  <section id="syntax" class="container block">
+    <h2>Word order</h2>
+    <dl class="facts">
+      <dt>Sentence order</dt><dd>{SYNTAX.wordOrder}</dd>
+      <dt>Adjectives</dt><dd>{SYNTAX.adjectives}</dd>
+      <dt>Adpositions</dt><dd>{SYNTAX.adposition}</dd>
+    </dl>
+    <p class="muted">
+      Example: <em>“She gave the dog a bone”</em> keeps subject, then verb,
+      then the indirect object (the dog), then the direct object (a bone).
+    </p>
+  </section>
+
+  <!-- NOUNS -->
+  <section id="nouns" class="container block">
+    <h2>Nouns &amp; articles</h2>
+    <p class="muted">
+      There is no separate word for <em>the</em> or <em>a</em> — definiteness
+      and number ride on the noun as suffixes. Examples build from
+      <span class="gr">sjo</span> <span class="faint">“dog”</span>.
+    </p>
+    <table class="grammar-table">
+      <thead><tr><th>Form</th><th>Suffix</th><th>Example</th><th>Means</th></tr></thead>
+      <tbody>
+        {nounRows.map((r) => (
+          <tr>
+            <td>{r.label}</td>
+            <td><code>{suffixOf(r.example, nounStem)}</code></td>
+            <td><span class="gr">{r.example}</span></td>
+            <td class="faint">{r.gloss}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="rule-note">
+      Plural &amp; possessed endings vary: after a vowel the short form is used,
+      otherwise a linking vowel is added (e.g. definite plural is
+      <code>-rr</code> after a vowel, <code>-ärr</code> otherwise).
+    </p>
+  </section>
+
+  <!-- PRONOUNS -->
+  <section id="pronouns" class="container block">
+    <h2>Pronouns</h2>
+    <table class="grammar-table">
+      <thead><tr><th>Person</th><th>Nominative</th><th>Accusative</th><th>English</th></tr></thead>
+      <tbody>
+        {PRONOUNS.map((p) => (
+          <tr>
+            <td class="faint">{p.person}</td>
+            <td><span class="gr">{p.nom}</span></td>
+            <td><span class="gr">{p.acc}</span></td>
+            <td class="faint">{p.en_nom.join(', ') || '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="muted">
+      Grimtian distinguishes <strong>inclusive</strong> “we” (you + me) from
+      <strong>exclusive</strong> “we” (them + me, not you).
+    </p>
+  </section>
+
+  <!-- POSSESSION -->
+  <section id="possession" class="container block">
+    <h2>Possession</h2>
+    <p class="muted">
+      Possessive determiners stand before the noun. The possessed noun also
+      takes a suffix (<code>-f</code> after a vowel, else <code>-yf</code>) —
+      it is the thing owned, not the owner, that is marked.
+    </p>
+    <table class="grammar-table">
+      <thead><tr><th>Person</th><th>Possessive</th><th>English</th></tr></thead>
+      <tbody>
+        {POSSESSIVES.map((p) => (
+          <tr>
+            <td class="faint">{p.person}</td>
+            <td><span class="gr">{p.gr}</span></td>
+            <td class="faint">{p.en.join(', ') || '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- VERBS -->
+  <section id="verbs" class="container block">
+    <h2>Verbs</h2>
+    <p class="muted">
+      The bare stem is the present tense. Tense, aspect and voice are
+      suffixes. Examples build from <span class="gr">krir</span>
+      <span class="faint">“learn”</span>.
+    </p>
+    <table class="grammar-table">
+      <thead><tr><th>Form</th><th>Suffix</th><th>Example</th><th>Means</th></tr></thead>
+      <tbody>
+        {verbRows.filter((r) => r.label !== 'Question').map((r) => (
+          <tr>
+            <td>{r.label}</td>
+            <td><code>{suffixOf(r.example, verbStem) || '—'}</code></td>
+            <td><span class="gr">{r.example}</span></td>
+            <td class="faint">{r.gloss}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section id="questions" class="container block">
+    <h2>Questions</h2>
+    <p class="muted">
+      A question is formed by suffixing the verb:
+      <code>-ngkt</code> after a vowel, <code>-ängkt</code> otherwise.
+      <span class="gr">{VERB.question.build(verbStem)}</span>
+      <span class="faint">“learn?”</span>
+    </p>
+  </section>
+
+  <!-- NUMBERS -->
+  <section id="numbers" class="container block">
+    <h2>Numbers</h2>
+    <p class="muted">Grimtian counts in base-20.</p>
+    <ul class="numgrid">
+      {NUMERALS.map((n) => (
+        <li><span class="numn">{n.n}</span> <span class="gr">{n.gr}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- DERIVATION -->
+  <section id="derivation" class="container block">
+    <h2>Word building</h2>
+    <p class="muted">
+      New words are derived with suffixes. A few of the most useful:
+    </p>
+    <table class="grammar-table">
+      <thead><tr><th>From</th><th>To</th><th>Rule</th></tr></thead>
+      <tbody>
+        {DERIVATION.map((d) => (
+          <tr>
+            <td class="faint">{d.from}</td>
+            <td>{d.to}</td>
+            <td><code>{d.rule}</code></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PHONOLOGY -->
+  <section id="phonology" class="container block">
+    <h2>Sound &amp; spelling</h2>
+    <p class="muted">
+      Stress falls on the second-to-last syllable. A handful of spelling
+      conventions map letters to sounds:
+    </p>
+    <table class="grammar-table">
+      <thead><tr><th>Spelling</th><th>Sound (IPA)</th></tr></thead>
+      <tbody>
+        <tr><td><span class="gr">ä</span></td><td class="ipa">ɛ / ɛː</td></tr>
+        <tr><td><span class="gr">ö</span></td><td class="ipa">œ / øː</td></tr>
+        <tr><td><span class="gr">å</span></td><td class="ipa">oː</td></tr>
+        <tr><td><span class="gr">y</span></td><td class="ipa">ʏ / yː</td></tr>
+        <tr><td><span class="gr">u</span></td><td class="ipa">ɵ / ʉː</td></tr>
+        <tr><td><span class="gr">o</span></td><td class="ipa">ɔ / ʊ / uː</td></tr>
+        <tr><td><span class="gr">ng</span></td><td class="ipa">ŋ</td></tr>
+        <tr><td><span class="gr">gn</span></td><td class="ipa">ŋn</td></tr>
+        <tr><td><span class="gr">sj</span></td><td class="ipa">ɧ</td></tr>
+        <tr><td><span class="gr">ck</span></td><td class="ipa">kk</td></tr>
+        <tr><td><span class="gr">g</span> (word-final)</td><td class="ipa">j</td></tr>
+      </tbody>
+    </table>
+  </section>
+</Base>
+
+<style>
+  .intro .lede { max-width: 44rem; }
+  .toc {
+    margin-top: 1.5rem;
+  }
+  .toc ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin: 0; padding: 0;
+  }
+  .toc a {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-dim);
+  }
+  .toc a:hover { color: var(--title); border-color: var(--rule-bright); text-decoration: none; background: var(--gold-glow); }
+
+  .block { margin-top: 2.75rem; scroll-margin-top: 5rem; }
+  .block h2 { border-bottom: 1px solid var(--rule); padding-bottom: 0.35rem; }
+
+  .facts { margin: 0; }
+  .facts dt { font-family: var(--font-display); color: var(--title-soft); margin-top: 0.6rem; }
+  .facts dd { margin: 0 0 0.3rem; }
+
+  .grammar-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.98rem;
+  }
+  .grammar-table th {
+    text-align: left;
+    font-family: var(--font-display);
+    color: var(--title);
+    font-weight: 400;
+    border-bottom: 1px solid var(--rule-bright);
+    padding: 0.5rem 0.7rem;
+  }
+  .grammar-table td {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .grammar-table .gr { font-size: 1.15rem; }
+  code {
+    font-family: 'IM Fell English', monospace;
+    background: var(--bg-sink);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.05rem 0.35rem;
+    color: var(--title-soft);
+    font-size: 0.95em;
+  }
+  .rule-note { font-size: 0.9rem; color: var(--ink-dim); }
+
+  .numgrid {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: 0.4rem 1rem;
+  }
+  .numgrid li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .numn {
+    font-family: var(--font-display);
+    color: var(--ink-faint);
+    min-width: 2.5rem;
+    text-align: right;
+  }
+  .numgrid .gr { font-size: 1.1rem; }
+
+  /* Let wide tables scroll on small screens instead of overflowing */
+  @media (max-width: 32rem) {
+    .grammar-table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
+</style>
+
+<script is:inline define:vars={{}}>
+</script>

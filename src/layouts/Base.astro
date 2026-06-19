@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+const { title = 'Grimtian Lexicon', description = 'Dictionary, grammar, and translator for the language of Grimtian.' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <title>{title}</title>
+
+    <!-- Fonts: IM Fell English (display) + Labrada (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Labrada:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p class="faint">
+          The Lexicon of Grimtian · a living record for the campaign.
+          <br />Spelling · pronunciation · meaning, drawn from the Grimt tongue.
+        </p>
+      </div>
+    </footer>
+
+    <style>
+      .skip-link {
+        position: absolute;
+        left: 0.5rem;
+        top: -3rem;
+        background: var(--title);
+        color: var(--bg);
+        padding: 0.5rem 0.9rem;
+        border-radius: var(--radius);
+        z-index: 100;
+        transition: top 0.15s ease;
+      }
+      .skip-link:focus { top: 0.5rem; text-decoration: none; }
+
+      main { min-height: 60vh; }
+
+      .site-footer {
+        margin-top: 4rem;
+        border-top: 1px solid var(--rule);
+        padding: 2rem 0 3rem;
+        text-align: center;
+      }
+      .site-footer p { margin: 0; font-size: 0.85rem; line-height: 1.6; }
+    </style>
+  </body>
+</html>

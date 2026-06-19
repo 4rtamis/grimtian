@@ -1,0 +1,13 @@
+# build output
+dist/
+# dependencies
+node_modules/
+# astro
+.astro/
+# logs & os
+*.log
+.DS_Store
+# editor
+.vscode/
+.idea/
+.direnv

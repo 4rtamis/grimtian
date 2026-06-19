@@ -1,0 +1,16 @@
+{
+  "name": "grimtian-lexicon",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A reference site for the Grimtian language: dictionary, grammar, and translator.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^4.16.0"
+  }
+}

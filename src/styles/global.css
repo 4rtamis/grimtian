@@ -1,0 +1,280 @@
+/* ============================================================
+   Grimtian Lexicon — global styles
+   A dark, rustic fantasy "grimoire" theme.
+   All design tokens live here so the look stays maintainable.
+   ============================================================ */
+
+:root {
+  /* --- Core palette (from the brief) --- */
+  --bg: #232017; /* deep brown-black parchment shadow */
+  --text: #ffffff; /* body text */
+  --title: #dd9328; /* burnished gold — major titles */
+  --title-soft: #e9b978; /* lighter gold — smaller titles */
+
+  /* --- Derived tones (kept close to the brief's family) --- */
+  --bg-raise: #2c2819; /* slightly lifted panels */
+  --bg-sink: #1c1a12; /* inset wells, inputs */
+  --ink-dim: #eae1ce; /* muted parchment ink for secondary text */
+  --ink-faint: #b4a990; /* faint labels, IPA, captions */
+  --rule: #4a3f29; /* gold-brown hairline rules */
+  --rule-bright: #6b5733; /* emphasised rule */
+  --gold-glow: rgba(221, 147, 40, 0.16);
+  --shadow: rgba(0, 0, 0, 0.45);
+
+  /* --- Type --- */
+  --font-display: "IM Fell English", Georgia, "Times New Roman", serif;
+  --font-body: "Labrada", Georgia, serif;
+
+  /* --- Scale & rhythm --- */
+  --maxw: 68rem;
+  --gap: clamp(1rem, 3vw, 2rem);
+  --radius: 4px; /* keep corners crisp & old-bookish */
+}
+
+/* ---------- Reset-ish ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  /* faint parchment grain — pure CSS, no image assets to maintain */
+  background-image:
+    radial-gradient(
+      ellipse at 18% 0%,
+      rgba(221, 147, 40, 0.05),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(105, 87, 51, 0.06),
+      transparent 50%
+    );
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  padding-top: 1.5em;
+}
+
+/* ---------- Headings ---------- */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--title);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+  letter-spacing: 0.01em;
+}
+h1 {
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+}
+h2 {
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+}
+h3 {
+  color: var(--title-soft);
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+}
+h4 {
+  color: var(--title-soft);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+a {
+  color: var(--title-soft);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--title);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+strong {
+  color: var(--title-soft);
+  font-weight: 700;
+}
+
+/* ---------- Layout helpers ---------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  color: var(--ink-faint);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  margin: 0 0 0.4rem;
+}
+
+/* a thin illuminated rule with a diamond in the middle */
+.rule {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--rule-bright),
+    transparent
+  );
+  margin: 2.5rem 0;
+  position: relative;
+  overflow: visible;
+}
+.rule::after {
+  content: "❖";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--rule-bright);
+  background: var(--bg);
+  padding: 0 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* ---------- Panels / cards ---------- */
+.panel {
+  background: var(--bg-raise);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 14px var(--shadow);
+}
+
+/* ---------- Forms / inputs ---------- */
+input[type="search"],
+input[type="text"],
+textarea,
+select {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--bg-sink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.9rem;
+  width: 100%;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-faint);
+}
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--title);
+  outline-offset: 2px;
+}
+
+button {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--bg);
+  background: linear-gradient(180deg, var(--title-soft), var(--title));
+  border: 1px solid var(--rule-bright);
+  border-radius: var(--radius);
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition:
+    filter 0.15s ease,
+    transform 0.05s ease;
+}
+button:hover {
+  filter: brightness(1.08);
+}
+button:active {
+  transform: translateY(1px);
+}
+button.ghost {
+  color: var(--title-soft);
+  background: transparent;
+  border-color: var(--rule);
+}
+button.ghost:hover {
+  background: var(--gold-glow);
+  filter: none;
+}
+
+/* ---------- Grimtian script & glosses ---------- */
+.gr {
+  font-family: var(--font-display);
+  color: var(--title-soft);
+}
+.ipa {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.pos {
+  color: var(--title);
+  font-style: italic;
+  font-size: 0.85em;
+  font-family: var(--font-display);
+}
+.en {
+  color: var(--text);
+}
+
+/* ---------- Utility ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.muted {
+  color: var(--ink-dim);
+}
+.faint {
+  color: var(--ink-faint);
+}
+.center {
+  text-align: center;
+}

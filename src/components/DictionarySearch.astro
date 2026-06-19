@@ -1,0 +1,190 @@
+---
+import { ENTRIES } from '../lib/dictionary.js';
+
+// Sort alphabetically by Grimtian spelling for the initial view.
+const sorted = [...ENTRIES].sort((a, b) =>
+  a.gr.localeCompare(b.gr, 'sv')
+);
+// Pass minimal data to the client.
+const data = sorted.map((e) => ({ g: e.gr, i: e.ipa, p: e.pos, e: e.en }));
+const posList = [...new Set(ENTRIES.map((e) => e.pos))].sort();
+---
+
+<section class="dict" aria-label="Dictionary search">
+  <form class="controls panel" role="search" onsubmit="return false;">
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">⚲</span>
+      <input
+        id="dict-search"
+        type="search"
+        placeholder="Search Grimtian or English…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search the lexicon"
+      />
+    </div>
+    <div class="filters">
+      <label class="visually-hidden" for="dict-pos">Filter by part of speech</label>
+      <select id="dict-pos">
+        <option value="">All parts of speech</option>
+        {posList.map((p) => <option value={p}>{p}</option>)}
+      </select>
+    </div>
+  </form>
+
+  <p id="dict-count" class="faint count" aria-live="polite"></p>
+
+  <ul id="dict-results" class="entries"></ul>
+  <p id="dict-empty" class="empty muted" hidden>
+    Nothing in the lexicon matches that. Try fewer letters, or the other tongue.
+  </p>
+</section>
+
+<script type="application/json" id="dict-data" set:html={JSON.stringify(data)}></script>
+
+<script>
+  const POS_LABEL = {
+    'n.': 'noun', 'v.': 'verb', 'adj.': 'adjective', 'adv.': 'adverb',
+    'prep.': 'preposition', 'pron.': 'pronoun', 'num.': 'numeral',
+    'conj.': 'conjunction', 'det.': 'determiner', 'interj.': 'interjection',
+    'dem.': 'demonstrative', 'art.': 'article', 'part.': 'particle',
+  };
+
+  const data = JSON.parse(document.getElementById('dict-data').textContent);
+  const input = document.getElementById('dict-search');
+  const posSel = document.getElementById('dict-pos');
+  const list = document.getElementById('dict-results');
+  const count = document.getElementById('dict-count');
+  const empty = document.getElementById('dict-empty');
+
+  const norm = (s) => (s || '').toLowerCase().trim();
+  const RENDER_CAP = 200; // keep the DOM light on huge result sets
+
+  function score(entry, q) {
+    if (!q) return 1;
+    const g = norm(entry.g);
+    const en = entry.e.map(norm);
+    if (g === q) return 100;
+    if (en.includes(q)) return 90;
+    if (g.startsWith(q)) return 70;
+    if (en.some((d) => d.startsWith(q))) return 60;
+    if (g.includes(q)) return 40;
+    if (en.some((d) => d.includes(q))) return 30;
+    // match inside individual English words
+    if (en.some((d) => d.split(/\s+/).some((w) => w.startsWith(q)))) return 25;
+    return 0;
+  }
+
+  function render() {
+    const q = norm(input.value);
+    const pos = posSel.value;
+    let rows = data;
+    if (pos) rows = rows.filter((e) => e.p === pos);
+
+    let matched;
+    if (q) {
+      matched = rows
+        .map((e) => ({ e, s: score(e, q) }))
+        .filter((x) => x.s > 0)
+        .sort((a, b) => b.s - a.s || a.e.g.localeCompare(b.e.g, 'sv'))
+        .map((x) => x.e);
+    } else {
+      matched = rows;
+    }
+
+    count.textContent = matched.length
+      ? `${matched.length} ${matched.length === 1 ? 'entry' : 'entries'}`
+        + (matched.length > RENDER_CAP ? ` · showing first ${RENDER_CAP}` : '')
+      : '';
+
+    empty.hidden = matched.length !== 0;
+
+    const frag = document.createDocumentFragment();
+    for (const e of matched.slice(0, RENDER_CAP)) {
+      const li = document.createElement('li');
+      li.className = 'entry';
+      li.innerHTML = `
+        <div class="entry-head">
+          <span class="gr headword">${escape(e.g)}</span>
+          <span class="ipa">${escape(e.i)}</span>
+          <span class="pos" title="${escape(POS_LABEL[e.p] || e.p)}">${escape(e.p)}</span>
+        </div>
+        <div class="en gloss">${e.e.map(escape).join('; ')}</div>
+      `;
+      frag.appendChild(li);
+    }
+    list.replaceChildren(frag);
+  }
+
+  function escape(s) {
+    return String(s).replace(/[&<>"]/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  // debounce typing
+  let t;
+  const onInput = () => { clearTimeout(t); t = setTimeout(render, 90); };
+  input.addEventListener('input', onInput);
+  posSel.addEventListener('change', render);
+
+  // deep-link: /?q=word
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) input.value = params.get('q');
+
+  render();
+  input.focus({ preventScroll: true });
+</script>
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    align-items: center;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 16rem;
+  }
+  .search-icon {
+    position: absolute;
+    left: 0.8rem; top: 50%;
+    transform: translateY(-50%) rotate(-45deg);
+    color: var(--ink-faint);
+    font-size: 1.1rem;
+    pointer-events: none;
+  }
+  #dict-search { padding-left: 2.3rem; }
+  .filters { flex: 0 1 14rem; }
+  select { cursor: pointer; }
+
+  .count { margin: 0.9rem 0 0.4rem; font-size: 0.85rem; letter-spacing: 0.04em; }
+
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entry {
+    padding: 0.85rem 0.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .entry:first-child { border-top: 1px solid var(--rule); }
+  .entry-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .headword { font-size: 1.45rem; }
+  .gloss { margin-top: 0.15rem; }
+
+  .empty { padding: 2rem 0; text-align: center; }
+
+  @media (min-width: 40rem) {
+    .entry {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+    .gloss { margin-top: 0; }
+  }
+</style>
